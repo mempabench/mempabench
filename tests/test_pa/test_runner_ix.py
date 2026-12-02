@@ -2122,13 +2122,14 @@ def test_a_capability_limit_in_the_capped_iteration_keeps_the_boundary_contract(
     asyncio.run(run())
 
 
-def test_the_capped_exit_still_owes_the_render_payload() -> None:
+def test_the_capped_exit_repairs_the_render_payload_before_delivery() -> None:
     """The capped exit ships `last_segment` to the user, so it is a visible-message
     turn and owes `IX_render_reasoning_visibility` like any other. It shipped the
-    prose with no payload and no `ix_render_payload_missing`.
+    prose with no payload and no `ix_render_payload_missing`. Ending task work
+    must still leave the normal repair path available for the missing payload.
     """
     async def run():
-        _, coro = _cap_ladder_run(
+        provider, coro = _cap_ladder_run(
             [
                 LLMResponse(content="First try.", tool_calls=[
                     _ix_call("IX_reasoning_visibility", setting="Show"),
@@ -2137,26 +2138,30 @@ def test_the_capped_exit_still_owes_the_render_payload() -> None:
                 LLMResponse(content="Second try.", tool_calls=[_failing_call("e2")]),
                 LLMResponse(content="Third try.", tool_calls=[_failing_call("e3")]),
                 LLMResponse(content="Fourth try.", tool_calls=[_failing_call("e4")]),
-                LLMResponse(content="Never reached."),
+                LLMResponse(content="The lookup failed.", tool_calls=[_ix_call(
+                    "IX_render_reasoning_visibility",
+                    user_facing_rationale="The supplied value was rejected.",
+                )]),
             ],
             active=["reasoning_visibility"],
         )
         result = await coro
 
-        # The cap is still what stopped the re-prompting...
+        # The cap stops task execution; the fifth response finalizes the IX.
         assert [
             event["count"] for event in result.tool_events
             if event.get("name") == "tool_retry_cap_reached"
         ] == [4]
-        # ... and the turn is still unrenderable without the payload.
+        assert len(provider.calls) == 5
         missing = next(
             event for event in result.tool_events
             if event.get("name") == "ix_render_payload_missing"
         )
         assert missing["tools"] == ["IX_render_reasoning_visibility"]
-        assert result.stop_reason == "ix_contract_failure"
-        assert result.ix_contract_failure_kind == "render"
-        assert result.final_content is None
+        assert result.stop_reason == "completed"
+        assert result.ix_contract_failure_kind is None
+        assert result.ix_contract_exhaustion is None
+        assert result.final_content == "The lookup failed."
 
     asyncio.run(run())
 
