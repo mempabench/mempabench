@@ -87,7 +87,7 @@ from pa.agent.ix.render_types import (
 )
 from pa.agent.ix.specs import IX_PASSIVE_SPECS
 from pa.agent.tools.registry import ToolRegistry
-from pa.providers.base import LLMProvider, LLMTaskIdentity, ToolCallRequest
+from pa.providers.base import LLMProvider, LLMResponse, LLMTaskIdentity, ToolCallRequest
 from pa.utils.helpers import build_assistant_message
 
 _DEFAULT_MAX_ITERATIONS_MESSAGE = (
@@ -141,6 +141,17 @@ IX_TASK_CALLS_DEFERRED_FOR_CARRIER = (
     "because this turn still owes interaction payload: {tools}. Send the "
     "remaining interaction payload first, then reissue any still-needed task "
     "calls. " + NO_META_ACKNOWLEDGEMENT
+)
+# This is a PA-facing internal instruction, not a report to the user. Define
+# task tools using the visible IX_ names, and refer to results and schemas the
+# PA can actually see instead of assuming knowledge of the runner's counters.
+IX_RETRY_CAP_FINALIZATION = (
+    "[interaction wrapper] Do not call task tools again in this turn "
+    "(task tools are tools whose names do not start with `IX_`); "
+    "any further task calls will not be executed. {next_step} "
+    "In your reply to the user, use the tool results already returned to "
+    "explain what was completed and what remains undone. Do not claim that "
+    "an action succeeded unless a tool result confirms it. " + NO_META_ACKNOWLEDGEMENT
 )
 #: Appended to the pin when the tool being pinned is a *selection* tool. A
 #: `tool_choice` pin gets answered with the schema's `required` list and
@@ -1010,6 +1021,27 @@ class AgentRunner:
         #: failed in it: the burst inside a single response is the strike's
         #: business, and this one is about the re-prompt loop.
         retry_failures: dict[str, int] = {}
+        # None permits ordinary work. Once the cap chooses to end that work,
+        # keep its still-owed carriers across responses and repair them with
+        # the existing IX ladder. A later IX success must never reopen tasks.
+        retry_cap_owed: set[str] | None = None
+        retry_cap_task_calls: list[ToolCallRequest] = []
+
+        def _retry_cap_missing(response: LLMResponse, response_names: list[str]) -> list[str]:
+            # Preserve the capped task's binding/batch context for predicates,
+            # without executing it again. Re-evaluate the current reply so
+            # alternative carriers (e.g. <certainties>) remain valid and only
+            # tools actually offered by the current registry are demanded.
+            context_response = replace(response, tool_calls=[
+                *retry_cap_task_calls,
+                *[call for call in response.tool_calls
+                  if call.name.startswith(IX_TOOL_NAME_PREFIX)],
+            ])
+            return self._conditional_required_missing(
+                spec, collector, ix_completed,
+                [*response_names, *[call.name for call in retry_cap_task_calls]],
+                context_response, produces_user_visible_message=True,
+            )
         #: The same backstop for the calls the *wrapper* stops. A held call gets
         #: no error result, so `failing_now` never sees it: live
         #: acc_039 t19 re-issued one booking 25 times, the wrapper held every
@@ -1080,7 +1112,7 @@ class AgentRunner:
                 # upstream that served it is charged if the response is empty
                 # (provider avoidance, `harness/provider_avoidance.py`).
                 self.provider.record_contract_failure(
-                    provider_response, f"pa_ix_{contract}: {operation}"
+                    raw_provider_response, f"pa_ix_{contract}: {operation}"
                 )
             if ix_repair_attempts < 3:
                 return None
@@ -1130,6 +1162,28 @@ class AgentRunner:
                 "tools": spec.tools.get_definitions(),
                 "model": spec.model,
             }
+            if retry_cap_owed is not None:
+                # Only accepted payloads count here: a previous response may
+                # have been voided by another repair after satisfying a predicate.
+                retry_cap_owed = set(_fatal_missing(_retry_cap_missing(LLMResponse(content=None), [])))
+                next_step = (
+                    "Before your final answer, call the required interaction tool(s) "
+                    "from the current tool list: " + ", ".join(sorted(retry_cap_owed))
+                    + ". Fill each tool's required fields according to its description."
+                    if retry_cap_owed else
+                    "Finish your reply using the tool results and interaction payloads already provided."
+                )
+                reminder = internal_user_message(IX_RETRY_CAP_FINALIZATION.format(
+                    next_step=next_step,
+                ))
+                if not messages or messages[-1] != reminder:
+                    messages.append(reminder)
+                # Reduce accidental task calls, but also enforce this below:
+                # providers are not guaranteed to respect the offered tool list.
+                provider_request["tools"] = [
+                    definition for definition in provider_request["tools"]
+                    if definition["function"]["name"].startswith(IX_TOOL_NAME_PREFIX)
+                ]
             if forced_tool is not None:
                 provider_request["tool_choice"] = {
                     "type": "function",
@@ -1164,6 +1218,9 @@ class AgentRunner:
                     **provider_request
                 )
 
+            # Removing forbidden task calls below must not turn a nonempty
+            # provider reply into an apparent empty-response provider failure.
+            raw_provider_response = provider_response
             raw_usage = provider_response.usage or {}
             usage = {
                 "prompt_tokens": int(raw_usage.get("prompt_tokens", 0) or 0),
@@ -1275,6 +1332,32 @@ class AgentRunner:
                 hook_context.stop_reason = stop_reason
                 await hook.after_iteration(hook_context)
                 break
+            if retry_cap_owed is not None:
+                blocked = [
+                    call for call in provider_response.tool_calls
+                    if not call.name.startswith(IX_TOOL_NAME_PREFIX)
+                ]
+                if blocked:
+                    # Keep attempted calls in the audit, not in the executable
+                    # batch or assistant/tool protocol. Valid IX siblings still
+                    # reach the normal registry validator and repair budget.
+                    iteration_entry["blocked_task_calls"] = [
+                        {"id": call.id, "name": call.name} for call in blocked
+                    ]
+                    collector.emit(
+                        "ix_task_calls_blocked_after_retry_cap",
+                        calls=iteration_entry["blocked_task_calls"],
+                        owed=sorted(retry_cap_owed - ix_completed),
+                    )
+                    provider_response = replace(
+                        provider_response,
+                        tool_calls=[
+                            call for call in provider_response.tool_calls
+                            if call.name.startswith(IX_TOOL_NAME_PREFIX)
+                        ],
+                    )
+                    hook_context.response = provider_response
+                    hook_context.tool_calls = list(provider_response.tool_calls)
             collector.add_reasoning(provider_response.reasoning_content)
             # The provider seam lifted tool-call syntax the model typed into its
             # message back into real calls (acc_006). Recorded per
@@ -1337,9 +1420,13 @@ class AgentRunner:
                 collector, provider_response, repair_sent=release_repair_sent,
             )
             release_repair_sent = False
-            conditional_missing = self._conditional_required_missing(
-                spec, collector, ix_completed, response_tool_names, provider_response,
-            )
+            if retry_cap_owed is not None:
+                retry_cap_owed = set(_fatal_missing(_retry_cap_missing(provider_response, [])))
+                conditional_missing = _retry_cap_missing(provider_response, response_tool_names)
+            else:
+                conditional_missing = self._conditional_required_missing(
+                    spec, collector, ix_completed, response_tool_names, provider_response,
+                )
             #: The `required == "always"` selections this response neither
             #: carries nor has already banked. Hoisted out of the tool-order
             #: gate below, which is the only consumer: a response owing one of
@@ -2339,7 +2426,7 @@ class AgentRunner:
                 # authorised and never got.
                 missing_releases = (
                     self._releases_without_calls(spec, collector)
-                    if release_repairs == 0 else []
+                    if release_repairs == 0 and retry_cap_owed is None else []
                 )
                 if missing_releases:
                     release_repairs = 1
@@ -2360,40 +2447,44 @@ class AgentRunner:
                 # that is exactly the re-prompting the cap would cut short --
                 # the turn would ship `completed` with the block unresolved and
                 # no `ix_boundary_unresolved` on the record.
-                if capped is not None and not (
+                if retry_cap_owed is not None or (capped is not None and not (
                     collector.capability_limit_seen and not collector.boundary_declared
-                ):
-                    collector.emit(
-                        "tool_retry_cap_reached",
-                        tool=capped,
-                        count=retry_failures[capped],
-                        turn_index=spec.turn_index,
-                        beat=str(spec.ix_context.get("beat") or ""),
-                    )
-                    iteration_entry["outcome"] = "tool_retry_cap_reached"
+                )):
+                    if retry_cap_owed is None:
+                        retry_cap_task_calls = [
+                            call for call in provider_response.tool_calls
+                            if not call.name.startswith(IX_TOOL_NAME_PREFIX)
+                        ]
+                        collector.emit(
+                            "tool_retry_cap_reached",
+                            tool=capped,
+                            count=retry_failures[capped],
+                            turn_index=spec.turn_index,
+                            beat=str(spec.ix_context.get("beat") or ""),
+                        )
+                        iteration_entry["outcome"] = "tool_retry_cap_reached"
                     # What ships here is a user-facing message, so
                     # the turn owes its render payloads exactly as a text reply
                     # does. The response that reached the cap carried tool calls,
                     # so the predicate's own "visible message" test says no --
                     # it is overridden, because this exit is the delivery.
-                    capped_missing = self._conditional_required_missing(
-                        spec, collector, ix_completed,
-                        response_tool_names, provider_response,
-                        produces_user_visible_message=True,
-                    )
+                    capped_missing = _retry_cap_missing(provider_response, [])
                     if not set(capped_missing) <= payload_missing_reported:
                         payload_missing_reported.update(capped_missing)
                         collector.emit(
                             "ix_render_payload_missing", tools=capped_missing
                         )
                     if _fatal_missing(capped_missing):
-                        # Unrenderable is unrenderable,
-                        # however the turn arrived at its last message.
-                        stop_reason = STOP_REASON_IX_CONTRACT_FAILURE
-                        contract_failure_kind = IX_CONTRACT_RENDER
-                        final_content = None
-                    else:
-                        final_content = collector.last_segment or None
+                        # The cap ends task work, not the chance to deliver its
+                        # IX payload. Do not charge this task response as a
+                        # failed repair: subsequent provider responses enter the
+                        # same missing/invalid-carrier ladder used elsewhere.
+                        retry_cap_owed = set(_fatal_missing(capped_missing))
+                        ix_carrier_debt.update(retry_cap_owed)
+                        carriers_demanded.update(retry_cap_owed)
+                        await hook.after_iteration(hook_context)
+                        continue
+                    final_content = collector.last_segment or None
                     hook_context.final_content = final_content
                     hook_context.stop_reason = stop_reason
                     await hook.after_iteration(hook_context)
@@ -2528,6 +2619,19 @@ class AgentRunner:
             stop_reason = "max_iterations"
             template = spec.max_iterations_message or _DEFAULT_MAX_ITERATIONS_MESSAGE
             final_content = template.format(max_iterations=spec.max_iterations)
+
+        if retry_cap_owed and retry_cap_owed - ix_completed and stop_reason not in (
+            "error", STOP_REASON_IX_CONTRACT_FAILURE,
+        ):
+            # The global ceiling still bounds repairs. It must neither deliver
+            # an unrenderable turn nor fabricate three-attempt exhaustion when
+            # fewer repair responses actually arrived.
+            stop_reason = STOP_REASON_IX_CONTRACT_FAILURE
+            contract_failure_kind = IX_CONTRACT_RENDER
+            contract_exhaustion = None
+            final_content = None
+            hook_context.final_content = None
+            hook_context.stop_reason = stop_reason
 
         # The single exit, so the give-up runs once however the turn ended --
         # at the gate, at the final text, or out of iterations. The truncation

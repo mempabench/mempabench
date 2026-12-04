@@ -625,10 +625,13 @@ IX_EVENT_NAMES: tuple[str, ...] = (
     #: the turn and the model told to ask the user (acc_004).
     "tool_failure_strike",
     #: Its other half: the same tool answered with an
-    #: error on three separate iterations of one turn, so the runner stopped
-    #: re-prompting and shipped the turn. Carries `tool`, `count`, `turn_index`
-    #: and `beat`; the turn ends `completed`, not on a contract failure.
+    #: error on four separate iterations of one turn, so task execution ended.
+    #: Still-required IX carriers go through the normal bounded repair before
+    #: delivery. Carries `tool`, `count`, `turn_index` and `beat`.
     "tool_retry_cap_reached",
+    #: Task calls attempted during IX finalization after the retry cap. Carries
+    #: `calls` (ids and names) and `owed`; none of these task calls executed.
+    "ix_task_calls_blocked_after_retry_cap",
     #: Also not an IX diagnostic: a per-session selection tool called on a beat
     #: that no longer offers it, after the session already recorded the setting
     #: (acc_027). The call is answered and dropped -- it spends no
