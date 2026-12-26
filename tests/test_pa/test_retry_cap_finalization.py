@@ -47,7 +47,7 @@ def render(attribute):
 
 
 def run_case(repairs, *, active=("process_visibility",), max_iterations=16,
-             initial_render=False, inherited=False, hook=None):
+             initial_render=False, inherited=False, hook=None, failing_text=FINAL_TEXT):
     from pa.agent.ix.events import IXSelection
     from pa.agent.ix.registry import TurnToolRegistry
     from pa.agent.runner import AgentRunner, AgentRunSpec
@@ -98,7 +98,7 @@ def run_case(repairs, *, active=("process_visibility",), max_iterations=16,
     attempts = [response(
         *(selections if index == 0 else []),
         call("task_lookup", f"failure_{index}", _ix_notice="Checking the requested value."),
-        content=FINAL_TEXT,
+        content=failing_text,
     ) for index in range(4)]
     provider = Provider([*attempts, *repairs])
     lookup, update = Task("task_lookup", True), Task("task_update", False)
@@ -311,6 +311,42 @@ def test_unavailable_ix_call_does_not_replace_the_actual_required_tool():
     assert "IX_render_process_visibility" in reminder
     assert "IX_render_reasoning_visibility" not in reminder
     assert len(events(result, "ix_selection_invalid")) == 1
+
+
+RETRY_TEXT = "Let me try once more with a different anchor."
+
+
+@pytest.mark.parametrize("attribute", list(SETTINGS)[:3])
+def test_payload_without_prose_asks_once_for_the_reply(attribute):
+    from pa.agent.ix.render import render as render_turn
+
+    # The text beside a failed call promises another try; it must not reach the
+    # user as the reply of a turn whose task work has ended.
+    result, provider, _, update = run_case(
+        [response(render(attribute)), response(content=FINAL_TEXT)],
+        active=(attribute,), failing_text=RETRY_TEXT,
+    )
+    assert result.stop_reason == "completed"
+    assert result.final_content == FINAL_TEXT
+    assert len(provider.requests) == 6
+    assert not any(
+        tool["function"]["name"].startswith("task_") for tool in provider.requests[5]["tools"]
+    )
+    assert update.calls == []
+    message = render_turn(result.render_input, {attribute: SETTINGS[attribute]}).message
+    assert FINAL_TEXT in message
+    assert RETRY_TEXT not in message
+    assert_balanced_protocol(result.messages)
+
+
+def test_prose_from_an_earlier_repair_response_is_not_asked_for_again():
+    result, provider, _, _ = run_case([
+        response(render("process_visibility"), content=FINAL_TEXT),
+        response(render("reasoning_visibility")),
+    ], active=("process_visibility", "reasoning_visibility"), failing_text=RETRY_TEXT)
+    assert result.stop_reason == "completed"
+    assert result.final_content == FINAL_TEXT
+    assert len(provider.requests) == 6
 
 
 def test_finalization_reaches_streaming_hooks_and_the_real_renderer():

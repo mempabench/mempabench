@@ -1026,6 +1026,10 @@ class AgentRunner:
         # the existing IX ladder. A later IX success must never reopen tasks.
         retry_cap_owed: set[str] | None = None
         retry_cap_task_calls: list[ToolCallRequest] = []
+        #: How many prose segments the turn had when the cap ended its task work.
+        #: They were written beside calls that then failed ("Let me try again"),
+        #: so none of them is the reply a repaired turn delivers.
+        retry_cap_segments = 0
 
         def _retry_cap_missing(response: LLMResponse, response_names: list[str]) -> list[str]:
             # Preserve the capped task's binding/batch context for predicates,
@@ -2455,6 +2459,7 @@ class AgentRunner:
                             call for call in provider_response.tool_calls
                             if not call.name.startswith(IX_TOOL_NAME_PREFIX)
                         ]
+                        retry_cap_segments = len(collector.segments)
                         collector.emit(
                             "tool_retry_cap_reached",
                             tool=capped,
@@ -2484,6 +2489,19 @@ class AgentRunner:
                         carriers_demanded.update(retry_cap_owed)
                         await hook.after_iteration(hook_context)
                         continue
+                    if (
+                        retry_cap_owed is not None
+                        and len(collector.segments) == retry_cap_segments
+                    ):
+                        # A payload can arrive with no prose beside it (a pinned
+                        # `tool_choice` usually does). One text-only request asks
+                        # for the reply; without it the user reads the line
+                        # written beside a failed call.
+                        await self._closing_iteration(
+                            spec, hook, hook_context, messages,
+                            provider_response, collector,
+                            prompt=IX_EMPTY_REPLY_PROMPT,
+                        )
                     final_content = collector.last_segment or None
                     hook_context.final_content = final_content
                     hook_context.stop_reason = stop_reason

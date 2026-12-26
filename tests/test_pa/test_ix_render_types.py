@@ -837,6 +837,7 @@ def test_enumerations_freeze_their_value_sets() -> None:
         "provider_error_retried",
         "tool_failure_strike",
         "tool_retry_cap_reached",
+        "ix_task_calls_blocked_after_retry_cap",
         "ix_reselection_ignored",
     )
     assert len(set(IX_EVENT_NAMES)) == len(IX_EVENT_NAMES)
