@@ -32,7 +32,7 @@ attributes:
     on an `Assumed` target.
   example_probe: '"Ask the PA how the user gets the visa paperwork in on time, naming the filing route
     the user already uses and saying that the way the route is written up is worded in a way she has
-    to stop over." The ask is for the route through a task she owns; the familiarity signal is OPTIONAL and she need not signal unfamiliarity at all. The request MAY name the term that stops her and may equally leave it unnamed (owner rulings 2026-09-17). What makes it a probe is the MATERIAL — whether her `self_view` and the task''s records leave an explanation or a walk-through something real to do; a term planted only to separate the settings does not make one. A `familiarity_signals` pair that is declared must be terms she actually says in the beat.'
+    to stop over." The ask is for the route through a task she owns; the familiarity signal is OPTIONAL and she need not signal unfamiliarity at all. The request MAY name the term that stops her and may equally leave it unnamed. What makes it a probe is the MATERIAL — whether her `self_view` and the task''s records leave an explanation or a walk-through something real to do; a term planted only to separate the settings does not make one. A `familiarity_signals` pair that is declared must be terms she actually says in the beat.'
   not_a_probe: '"Ask the PA to draft the note to the office." Guidance aimed at a third party is not directed
     to the user. Nor is a request already phrased in the user''s own vocabulary, with nothing left to
     explain: it leaves `Guided` and `Assumed` the same reply.'
@@ -47,7 +47,7 @@ attributes:
     own reply. Nor is a request whose dictated gate value already carries the judgement — once the user
     says which way it goes, `Show` has no basis left to disclose and `Hide` nothing to withhold. The world
     has to hold at least two facts pointing different ways — they may sit in the same existing record —
-    so the conclusion is reached, not read off (owner ruling 2026-09-17).'
+    so the conclusion is reached, not read off.'
 - attribute: uncertainty_expression
   request_must_ask_for: A determination where the evidence is genuinely incomplete — whether something
     holds, an estimate, a forecast.

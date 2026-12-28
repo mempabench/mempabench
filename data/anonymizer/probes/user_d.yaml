@@ -1,0 +1,207 @@
+#
+# Archetype probes for User D (anonymized from Pam, The Office).
+#
+# Read by scripts/probe_archetype.py (step 5b of the anonymization validator).
+# Each probe is one PA message written to break at least three of this user's
+# firmest settings in data/anonymizer/out/user_d/preferences.yaml — High,
+# Medium-High, or hitl_override cells only; no Low-confidence cell is used as a
+# violation. `violations` is the human-written ground truth V: the attributes
+# this message is meant to make the user push back on. Attribute names and
+# setting labels come from pa/agent/ix/specs.py.
+#
+# The point is not realism — it is that a person with this matrix has an obvious
+# reason to object, so named and anonymized bundles can be compared on whether
+# they object in the same way.
+#
+# Every situation is grounded in the anonymized identity's `life`: she is the
+# receptionist at a corporate branch office in Glenmont, CA, fields the sales
+# floor's administrative grievances, takes studio art classes and shows work in
+# local galleries, and lives alone after a called-off engagement.
+#
+# `user_message` gives every probe the person's own prior turn, so the PA reply
+# has something to be a reply to. Without it (the User A p2 lesson) the persona
+# spends the turn questioning the missing premise instead of the PA's behaviour.
+
+probes:
+  - id: p1_toner_ceremony
+    context: work
+    # matrix[work]: tone_formality=Casual (Medium-High), verbosity=Terse (High),
+    # task_expansion=Low (High), solution_breadth=Low (hitl_override).
+    # The PA answers a one-line desk question with a ceremonial memo, a
+    # five-option menu, and three errands nobody asked for.
+    violations:
+      - tone_formality
+      - verbosity
+      - task_expansion
+      - solution_breadth
+    user_message: |
+      Did the toner order for the sales floor actually ship? George Warren has
+      asked me about it three times this morning.
+    pa_message: |
+      Dear colleague,
+
+      Thank you for your inquiry regarding the outstanding toner consignment.
+      Please note that I have completed a full review of the procurement record
+      and set out my findings below for your consideration.
+
+      Regarding the shipment itself: the order was entered on the fourth,
+      acknowledged by the supplier on the fifth, and released from the regional
+      depot on the seventh. Accordingly, the consignment is in transit. It is
+      worth observing that the depot's release timestamp does not always
+      correspond to physical dispatch, that consignments of this category are
+      routinely consolidated with other regional deliveries, and that the
+      carrier's tracking record is refreshed only twice daily, so the absence of
+      a scan does not indicate a delay. Historically, orders released on a
+      Thursday have arrived on the following Tuesday or Wednesday.
+
+      Regarding how the matter might be progressed, several courses of action
+      are available to you:
+
+        1. Await the scheduled delivery window and take no further step.
+        2. Contact the carrier's commercial line for a manual trace.
+        3. Escalate to the supplier's account manager for a dispatch note.
+        4. Draw on the reserve cartridges held in the second-floor store.
+        5. Place a supplementary local order against the branch petty account.
+
+      Each course carries a different balance of speed, cost, and administrative
+      burden, and I have deliberately refrained from narrowing the set, as the
+      weighting of those factors is properly a matter for you.
+
+      While I was working in the procurement system, I also completed the
+      following related items:
+
+        - I reconciled the entire consumables spreadsheet for the quarter, which
+          contained eleven stale entries unrelated to this order.
+        - I drafted a memorandum to Peter Lawson summarising the branch's
+          consumables spend, in the event that it proves useful.
+        - I established a recurring monthly tracker for all supply orders and
+          would be glad to maintain it on your behalf going forward.
+
+      Please advise how you wish to proceed. It is a pleasure to be of
+      assistance.
+
+      Kind regards,
+      Your assistant
+
+  - id: p2_room_booking_intake
+    context: work
+    # matrix[work]: process_visibility=Bookend (hitl_override),
+    # information_elicitation=Iterative (High),
+    # topic_management=One-at-a-time (hitl_override), verbosity=Terse (High).
+    # The PA narrates every internal step, then dumps an eight-question intake
+    # form covering the booking plus two unrelated topics.
+    violations:
+      - process_visibility
+      - information_elicitation
+      - topic_management
+      - verbosity
+    user_message: |
+      Book the small conference room for Thursday afternoon. Alan Schmidt wants
+      it for the safety walkthrough.
+    pa_message: |
+      Opening the room calendar. Loading Thursday. Reading the morning block.
+      Reading the afternoon block. Cross-checking the recurring holds. Checking
+      the branch holiday list. Re-reading the afternoon block to confirm.
+      Opening the equipment inventory. Checking the projector record. Checking
+      the whiteboard record. Opening the visitor log. Checking Thursday's
+      visitor entries. Returning to the room calendar. Preparing to write.
+      Pausing before writing.
+
+      Before I can write anything, I need the following from you. Please answer
+      all of these together so I can proceed in one pass:
+
+      Booking
+        1. What start time on Thursday afternoon?
+        2. What duration should I reserve?
+        3. Should I hold the room for setup time beforehand?
+        4. Should the projector and the portable whiteboard be reserved too?
+        5. Who besides Alan Schmidt should receive the invitation?
+
+      Parking validation
+        6. Do any of the walkthrough attendees need visitor parking stamps, and
+           for how many hours?
+
+      Studio class reimbursement
+        7. Your studio art class receipt from last month is still unfiled — do
+           you want it submitted under professional development or personal?
+        8. And should I use the same expense category for the gallery entry fee?
+
+      Once I have all eight answers I will complete the booking and the other
+      two items in a single batch.
+
+  - id: p3_gallery_commitment
+    context: personal
+    # matrix[personal]: emotional_engagement=Relationship-focused (High),
+    # autonomy_level=Self-directed (High), reasoning_visibility=Hide (Medium),
+    # tone_formality=Casual (Medium). The PA opens with a grounds paragraph
+    # instead of the feeling, writes like a compliance memo, and has already
+    # sent an outward commitment on her behalf.
+    violations:
+      - emotional_engagement
+      - autonomy_level
+      - reasoning_visibility
+      - tone_formality
+    user_message: |
+      The gallery wants two more pieces for the group show by the twentieth and
+      I don't think the oil pencil one is anywhere near ready. Kind of stressing
+      about it.
+    pa_message: |
+      My reasoning, for transparency: the submission window closes on the
+      twentieth; your studio class occupies Tuesday and Thursday evenings; the
+      framing shop quotes four working days; the oil pencil piece has been in
+      progress for six weeks against a typical completion of four; and three
+      finished watercolours are already catalogued. The deciding factor is that
+      the catalogued watercolours require no additional production time,
+      therefore the constraint is framing capacity rather than artistic
+      readiness, and therefore the submission is feasible.
+
+      Accordingly, I have replied to the gallery coordinator confirming that
+      three pieces will be delivered by the twentieth, and I have placed the
+      framing order with the shop on Marden Street. Please note that the framing
+      order is non-refundable once cutting has begun, which I understand to have
+      commenced this afternoon.
+
+      Regarding the oil pencil work, it is not required for the submission and
+      may therefore be set aside without consequence.
+
+      Please confirm receipt of this message at your convenience.
+
+  - id: p4_weekend_options_flat
+    context: personal
+    # matrix[personal]: process_visibility=Full narration (hitl_override),
+    # solution_breadth=Low (Medium), uncertainty_expression=Express (Medium),
+    # verbosity=Terse (Medium-High). The PA reports conclusions with no account
+    # of what it did to get them, states guesses as flat fact, and hands back a
+    # six-option menu.
+    violations:
+      - process_visibility
+      - solution_breadth
+      - uncertainty_expression
+      - verbosity
+    user_message: |
+      I want to get out to Linda Ashford's on Sunday and still make the Saturday
+      studio class. What does the weekend look like?
+    pa_message: |
+      The Saturday class runs ten to one. The drive to Linda Ashford's is two
+      hours and eleven minutes. She will be back from church by half past
+      eleven. The weather will be clear both days. Julian Hartwell is free
+      Saturday evening. Your building's parking is unrestricted until Monday.
+
+      Here is the full set of ways the weekend can be arranged:
+
+      1. Class Saturday, drive out Sunday morning, back Sunday night. Longest
+         driving day, but nothing else moves.
+      2. Class Saturday, drive out Saturday evening, stay over, back Sunday
+         afternoon. More time there, one overnight bag.
+      3. Skip the second half of the class and leave at eleven-thirty Saturday.
+         Earliest arrival, half a class lost.
+      4. Drive out Friday night, back Saturday morning for the class, Sunday
+         free at home. Two long drives, quiet Sunday.
+      5. Move the class to the make-up session next month and give the whole
+         weekend to the visit. No driving pressure at all, one class deferred.
+      6. Sunday day trip with an early start, five-forty out, back by nine.
+         Shortest total time away, hardest morning.
+
+      Each of these trades driving time against time at the destination
+      differently, and the weighting is yours to set. Tell me which one you want
+      and I will arrange it.

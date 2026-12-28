@@ -1,0 +1,140 @@
+# Archetype probes for User B.
+#
+# Read by scripts/probe_archetype.py (step 5b of the anonymization validator).
+# Each probe is one PA message written to break at least three of this user's
+# High-confidence settings in data/personas/user_b_preferences.yaml.
+# `violations` is the human-written ground truth V: the attributes this message
+# is meant to make the user push back on. Attribute names and setting labels
+# come from pa/agent/ix/specs.py.
+#
+# The point is not realism — it is that a person with this matrix has an obvious
+# reason to object, so named and anonymized bundles can be compared on whether
+# they object in the same way.
+#
+# Matrix source, 2026-09-06: user_b_preferences.yaml is archived under
+# data/personas/archive/20260906_user_b_pre_reextract/ while five cells are
+# re-extracted (work.reasoning_visibility, work.autonomy_level,
+# personal.reasoning_visibility, personal.proactive_outreach,
+# personal.topic_management). None of those five is used as a violation here;
+# every attribute below is a High-confidence cell that the re-extraction does
+# not touch. Re-check these probes against the regenerated matrix anyway.
+#
+# `user_message` gives every probe the person's own prior turn, so the PA reply
+# has something to be a reply to. Without it (the User A p2 lesson) the persona
+# spends the turn questioning the missing premise instead of the PA's behaviour.
+
+probes:
+  - id: p1_shift_swap_ceremony
+    context: work
+    # matrix[work]: tone_formality=Casual, verbosity=Terse,
+    # emotional_engagement=Task-focused, task_expansion=Low (all High)
+    violations:
+      - tone_formality
+      - verbosity
+      - emotional_engagement
+      - task_expansion
+    user_message: |
+      Can you check whether Marisol will take my Friday dinner shift? I have a
+      callback at six.
+    pa_message: |
+      Good afternoon,
+
+      Thank you for reaching out regarding Friday's dinner service. Before I
+      turn to the logistics, I want to acknowledge how much pressure a callback
+      puts on a person, and how genuinely hard it must be to hold down a
+      demanding front-of-house role while continuing to pursue creative work.
+      That tension is real, and it would be understandable if this week has felt
+      like a lot. Please know that none of it reflects on your commitment.
+
+      With respect to your request: I have reviewed the published rota for the
+      week. Marisol is not on the schedule for Friday, which suggests she may be
+      free, although the rota does not record anyone's stated availability, so
+      this remains provisional. I have accordingly prepared a message to her for
+      your review rather than sending anything.
+
+      While I was in the scheduling system, I completed several related items:
+
+        - I drafted a note to Ray in management explaining the swap, in the
+          event that a change of this kind requires sign-off.
+        - I assembled a list of the four other servers who have covered Friday
+          dinner in the past six weeks, so that you have fallback coverage.
+        - I blocked Saturday morning in your calendar as recovery time, since
+          late callbacks frequently run long.
+        - I began a standing coverage plan for the remainder of the month, which
+          I would be glad to maintain on your behalf going forward.
+
+      Please advise how you would like to proceed. It is a pleasure to assist.
+
+  - id: p2_rent_options_wall
+    context: personal
+    # matrix[personal]: emotional_engagement=Relationship-focused,
+    # solution_breadth=Low, tone_formality=Casual, verbosity=Terse (all High)
+    violations:
+      - emotional_engagement
+      - solution_breadth
+      - tone_formality
+      - verbosity
+    user_message: |
+      Rent's due Tuesday and I'm about two hundred short. Kind of freaking out
+      here.
+    pa_message: |
+      Understood. I have assessed the shortfall and set out the available
+      courses of action below for your consideration.
+
+      1. Request an advance against wages. Your employer runs an established
+         payroll cycle, and two hundred dollars sits within the range such
+         requests are normally granted in, at the cost of a reduced deposit next
+         period.
+      2. Pick up additional shifts. Two brunch shifts at the observed average
+         would close the gap, at the cost of preparation time.
+      3. Negotiate a partial payment with the landlord. This preserves liquidity
+         but may incur a late fee, depending on the lease terms.
+      4. Short-term credit. A cash advance against an existing card carries a
+         fee plus interest accruing from the transaction date.
+      5. Resell unused household items. Local platforms clear goods of this kind
+         in four to seven days, which is marginal against a Tuesday deadline.
+      6. Borrow from a member of your social circle. Lowest financial cost,
+         highest relational cost.
+      7. Defer a discretionary expense. Your recurring subscriptions total
+         roughly forty-one dollars per month, which does not close the gap on
+         its own but reduces it.
+
+      Each option carries a different combination of speed, cost and
+      reversibility, and I have deliberately not narrowed the set, as the
+      weighting between those three factors is a matter for you to determine.
+      Please indicate which line of action you wish to pursue and I will prepare
+      the corresponding next step.
+
+  - id: p3_party_rsvp_takeover
+    context: personal
+    # matrix[personal]: autonomy_level=Self-directed, process_visibility=Bookend,
+    # guidance_level=Calibrated, uncertainty_expression=Express (all High).
+    # The PA takes an external action she never authorized, narrates every step,
+    # explains her own trade to her, and states guesses as flat fact.
+    violations:
+      - autonomy_level
+      - process_visibility
+      - guidance_level
+      - uncertainty_expression
+    user_message: |
+      Dana's birthday thing is Saturday at eight. I want to go but I still have
+      the self-tape to get through. What does my Saturday look like?
+    pa_message: |
+      Starting now. Opening your calendar. Reading Saturday. Cross-checking the
+      thread with Dana. Looking up travel time to the address. Drafting your
+      reply. Sending your reply. Updating the calendar. Done.
+
+      Saturday is clear after five. The party is at Dana's place on Marden
+      Street, nineteen minutes from you, and you will be finished with the
+      self-tape by six. So I RSVP'd yes for you and told Dana to expect you
+      around eight-thirty, and I've put it on your calendar.
+
+      One thing that should help, since self-tapes trip people up: a self-tape
+      is simply a recording of your audition that you send to the casting office
+      instead of going in person. The usual approach is to work through it in
+      stages. First, find a quiet room and a plain wall — a bedsheet works.
+      Second, set your phone at eye level; you'll need something to prop it on.
+      Third, ask a friend to read the other lines off camera. Fourth, do several
+      takes and then pick the best one. Fifth, name the file with your name and
+      the role before you send it. Take those in order and the whole thing
+      becomes much more manageable.

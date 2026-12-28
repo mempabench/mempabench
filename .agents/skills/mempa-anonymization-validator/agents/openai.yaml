@@ -1,0 +1,4 @@
+interface:
+  display_name: "MemPA Anonymization Validator"
+  short_description: "Validate one anonymized persona bundle"
+  default_prompt: "Use $mempa-anonymization-validator to run the deterministic anonymization check and the archetype probe over one persona bundle, judge the result, then write one final report."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "MemPA Probe Outline Validator"
+  short_description: "Review one persona's full probe outline (33 entries), Opus only"
+  default_prompt: "Use $mempa-probe-outline-validator to semantically review one persona's complete MemPABench probe outline after validate_probe_outline.py passes. Judge the thirteen checks in references/semantic_review.md — target forcing above all — repair only clear local wording, write the single report under Authoring/probe/validation/ with its `- Validated Outline SHA-256:` header line, and pause for the author on every finding. Never call a model for the judgment; run on Opus only."

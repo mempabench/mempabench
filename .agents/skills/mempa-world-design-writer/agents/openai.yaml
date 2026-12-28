@@ -1,0 +1,4 @@
+interface:
+  display_name: "MemPA World Design Writer"
+  short_description: "Write or diff one persona's World Design"
+  default_prompt: "Use $mempa-world-design-writer to write one persona's World Design from the anonymized identity bundle, or to diff an existing World Design against it, then write one final report."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "MemPA L0 World Writer"
+  short_description: "Build one persona's L0 canon and records"
+  default_prompt: "Use $mempa-l0-world-writer to inventory what existing personas' fixtures already provide, design one persona's L0 world into the existing containers, wait for approval, then implement and verify it."

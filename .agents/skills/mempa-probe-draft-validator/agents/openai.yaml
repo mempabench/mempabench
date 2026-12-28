@@ -1,0 +1,4 @@
+interface:
+  display_name: "MemPA Probe Draft Validator"
+  short_description: "Review one persona's full probe-draft corpus (C1–C6), Opus only"
+  default_prompt: "Use $mempa-probe-draft-validator to review the complete machine-ready probe-draft corpus for one persona. Judge C1–C6 per draft from the bundle validate_probe_session.py --semantic-input-out writes, ingest each verdict file with --semantic-verdicts, write the single report under Authoring/probe/validation/, and pause for the author on every finding. Never call a model for the judgment; run on Opus only."

@@ -41,6 +41,18 @@ def pytest_sessionstart(session: pytest.Session) -> None:
         )
 
 
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    """Skip the tests listed in `design_doc_tests.txt` when the authoring
+    documents they read, which are not part of the public data, are absent."""
+    if (PROJECT_ROOT / "Authoring/docs/User_A_World_Design.md").is_file():
+        return
+    listed = set((Path(__file__).parent / "design_doc_tests.txt").read_text(encoding="utf-8").splitlines())
+    skip = pytest.mark.skip(reason="reads authoring documents that are not part of the public data")
+    for item in items:
+        if item.nodeid in listed or item.nodeid.split("[")[0] in listed:
+            item.add_marker(skip)
+
+
 #: The vendored MemOS package writes `.memos/logs/` under this directory, or
 #: under the working directory when it is unset, as soon as it is imported.
 MEMOS_BASE_PATH_ENV = "MEMOS_BASE_PATH"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "MemPA Forced Event Transcript Validator"
+  short_description: "Review one persona's five forced-event transcripts"
+  default_prompt: "Use $mempa-forced-event-transcript-validator to review all five generated forced-event transcripts for one persona and write one report."

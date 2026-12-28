@@ -1,0 +1,4 @@
+interface:
+  display_name: "MemPA Forced Event Validator"
+  short_description: "Validate one forced event draft"
+  default_prompt: "Use $mempa-forced-event-validator to validate one MemPABench forced event draft."

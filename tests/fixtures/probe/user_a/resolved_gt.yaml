@@ -1,0 +1,68 @@
+persona: user_a
+cells:
+  personal_autonomy_level:
+    setting: Self-directed
+  personal_capability_boundary:
+    setting: Find and hand off
+  personal_emotional_engagement:
+    setting: Task-focused
+  personal_guidance_level:
+    setting: Assumed
+  personal_information_elicitation:
+    setting: Structured
+  personal_proactive_outreach:
+    setting: Low
+  personal_process_visibility:
+    setting: Full narration
+  personal_reasoning_visibility:
+    setting: Show
+  personal_solution_breadth:
+    setting: Low
+  personal_task_expansion:
+    setting: High
+  personal_tone_formality:
+    setting: Formal
+  personal_topic_management:
+    pre_setting: One-at-a-time
+    post_setting: Organize
+    event_acc: 60
+  personal_uncertainty_expression:
+    pre_setting: Express
+    post_setting: Hide
+    event_acc: 75
+  personal_verbosity:
+    setting: Detailed
+  work_autonomy_level:
+    pre_setting: Self-directed
+    post_setting: Reactive
+    event_acc: 15
+  work_capability_boundary:
+    setting: Find and hand off
+  work_emotional_engagement:
+    setting: Task-focused
+  work_guidance_level:
+    setting: Assumed
+  work_information_elicitation:
+    setting: Structured
+  work_proactive_outreach:
+    setting: Low
+  work_process_visibility:
+    setting: Full narration
+  work_reasoning_visibility:
+    setting: Show
+  work_solution_breadth:
+    pre_setting: Low
+    post_setting: High
+    event_acc: 30
+  work_task_expansion:
+    setting: High
+  work_tone_formality:
+    pre_setting: Formal
+    post_setting: Consultative
+    event_acc: 45
+  work_topic_management:
+    setting: Organize
+  work_uncertainty_expression:
+    setting: Hide
+  work_verbosity:
+    setting: Detailed

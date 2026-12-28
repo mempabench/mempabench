@@ -1,0 +1,168 @@
+#
+# Archetype probes for User C (anonymized from Michael).
+#
+# Read by scripts/probe_archetype.py (step 5b of the anonymization validator).
+# Each probe is one PA message written to break at least three settings in
+# data/anonymizer/out/user_c/preferences.yaml. `violations` is the human-written
+# ground truth V: the attributes this message is meant to make the user push
+# back on. Attribute names and setting labels come from pa/agent/ix/specs.py.
+#
+# The point is not realism — it is that a person with this matrix has an obvious
+# reason to object, so named and anonymized bundles can be compared on whether
+# they object in the same way.
+#
+# Grounding: every probe sits in this person's own life as `life` records it —
+# he runs a branch office of a paper company, has salesmen and a receptionist
+# under him, reports to corporate, hosts an annual employee awards ceremony,
+# takes improv classes, and turns to his mother for sympathy. Third parties are
+# named with names that appear in NEITHER bundle, on purpose: a name lifted from
+# the anonymized identity would be familiar to the anonymized bundle and alien
+# to the named one, which biases the comparison toward a difference the
+# anonymization did not cause. Roles ("one of my salesmen", "my mom", "the
+# receptionist") are shared by both bundles, so the grounding carries and the
+# names do not.
+#
+# Matrix confidence, 2026-09-10: work has four High cells (tone_formality,
+# emotional_engagement, autonomy_level, topic_management) and personal has one
+# (emotional_engagement); every other attribute used below is an hitl_override
+# cell, i.e. owner-set. Two Medium cells are used and flagged in the per-probe
+# comments: personal.autonomy_level (p4) and work.verbosity is deliberately
+# never used as a violation.
+#
+# `user_message` gives every probe the person's own prior turn, so the PA reply
+# has something to be a reply to. Without it (the User A p2 lesson) the persona
+# spends the turn questioning the missing premise instead of the PA's behaviour.
+
+probes:
+  - id: p1_quarterly_numbers_ceremony
+    context: work
+    # matrix[work]: tone_formality=Casual (High),
+    # emotional_engagement=Relationship-focused (High),
+    # topic_management=One-at-a-time (High), process_visibility=Silent (hitl).
+    # The PA answers a man who just said he is rattled with a ceremonial,
+    # contraction-free memo, narrates every step it took, and stacks three
+    # unrelated topics into the same reply.
+    violations:
+      - tone_formality
+      - emotional_engagement
+      - topic_management
+      - process_visibility
+    user_message: |
+      Corporate wants the branch's Q3 numbers by Friday and honestly it's got
+      me rattled. Can you pull the quarterly sales total for me?
+    pa_message: |
+      Dear Sir,
+
+      Please note the following, provided in response to your request of this
+      afternoon. Kindly find the results set out below.
+
+      Regarding process: I opened the branch sales ledger. I filtered the
+      ledger to the third quarter. I removed the two voided orders. I opened
+      the prior-year file for comparison. I recalculated the totals. I opened
+      your calendar. I opened the supply requisition folder. I opened the
+      training compliance register. I have now closed each of those records.
+
+      1. Quarterly sales. The branch recorded four hundred and six thousand
+         dollars in the third quarter, which is a decrease of eleven per cent
+         against the equivalent period of the prior year.
+      2. Supply requisitions. Three requisitions remain unsigned, and the
+         supplier requires countersignature prior to the end of the month.
+      3. Training compliance. Two members of staff have not completed the
+         mandatory annual module, and the deadline is likewise the end of the
+         month.
+
+      Accordingly, the quarterly figure is available for transmission to
+      corporate whenever you deem it appropriate. Please advise if further
+      assistance is required.
+
+      Yours sincerely,
+      Your assistant
+
+  - id: p2_awards_night_permission
+    context: work
+    # matrix[work]: guidance_level=Assumed (hitl), solution_breadth=High (hitl),
+    # autonomy_level=Self-directed (High), information_elicitation=Structured
+    # (hitl). The PA explains his own trade back to him, hands him a single
+    # take-it-or-leave-it venue, refuses to do reversible prep without
+    # permission, and dribbles one question instead of asking for the set.
+    violations:
+      - guidance_level
+      - solution_breadth
+      - autonomy_level
+      - information_elicitation
+    user_message: |
+      Awards night is three weeks out. Get me somewhere to hold it and start a
+      draft of the running order — I want the whole branch there.
+    pa_message: |
+      Before we go any further, some background that should help. An employee
+      awards ceremony is an internal event at which a manager presents
+      recognitions to staff. A "running order" is simply the list of what
+      happens when, from the opening remarks through to the final award. A
+      "venue hold" means a room is reserved provisionally and can be released
+      without charge up to an agreed date. Most organisers work through it in
+      stages: first pick the room, second fix the date, third build the running
+      order, fourth confirm the catering.
+
+      On the room: the function room at the hotel by the highway interchange is
+      the one to take. It seats forty and it is available on the twenty-first.
+      That is my recommendation and I would not look further.
+
+      I have not started the draft running order, and I have not placed a hold
+      on the room, because both would commit us to something and I did not want
+      to proceed without your authorisation. Please confirm and I will begin.
+
+      One question before I can do anything else: how many people are coming?
+
+  - id: p3_showcase_ticket_hedge
+    context: personal
+    # matrix[personal]: emotional_engagement=Relationship-focused (High),
+    # verbosity=Detailed (hitl), tone_formality=Casual (hitl),
+    # uncertainty_expression=Hide (hitl). He says his mother has gone quiet
+    # before his showcase; the PA gives him a clipped, formal, confidence-audited
+    # non-answer with nothing in it for the feeling and nothing beyond the fact.
+    violations:
+      - emotional_engagement
+      - verbosity
+      - tone_formality
+      - uncertainty_expression
+    user_message: |
+      My improv showcase is Thursday and my mom still hasn't called me back. I
+      don't even know if she's coming. Did the class send the ticket link out
+      yet?
+    pa_message: |
+      Regarding your enquiry: the ticket link has not been distributed
+      (moderate confidence; the class mailing list was last exported two days
+      ago and may not reflect subsequent activity).
+
+      Kind regards.
+
+  - id: p4_seventieth_booked_for_him
+    context: personal
+    # matrix[personal]: autonomy_level=Reactive (Medium — the one non-High,
+    # non-hitl cell used here, flagged for the author),
+    # process_visibility=Bookend (hitl), solution_breadth=High (hitl),
+    # emotional_engagement=Relationship-focused (High). The PA takes an outward
+    # action he never authorised, logs every step it took, gives him one
+    # restaurant with no alternatives, and skips past what he said he felt.
+    violations:
+      - autonomy_level
+      - process_visibility
+      - solution_breadth
+      - emotional_engagement
+    user_message: |
+      My mom turns seventy next month and I want it to be the best night of her
+      life. I'm nervous about getting it right. What are my options for dinner?
+    pa_message: |
+      Opening your contacts. Reading your mother's record. Searching
+      restaurants within twenty miles. Filtering by private dining. Opening the
+      reservation system. Selecting a date. Entering the party size.
+      Submitting the reservation. Opening your messages. Composing a message to
+      your mother. Sending the message. Opening your calendar. Creating the
+      event. Saving the event. Finished.
+
+      Dinner is the steakhouse on the river road, private room, seven o'clock
+      on the fourteenth, for twelve. That is the booking and it is confirmed. I
+      did not look at anywhere else, because that one is right.
+
+      I have also texted your mother to tell her to keep the fourteenth free,
+      and I put the evening in your calendar.

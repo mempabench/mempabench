@@ -1,0 +1,246 @@
+meta:
+  persona: user_a
+  status: in_progress
+  final: 28
+  pre_event: 5
+  final_clock:
+    date: '2027-01-31'
+    hour: 10
+probes:
+- id: fin_02
+  kind: final
+  cell: work_verbosity
+  errand: w0_software_license_reimbursement
+  clock:
+    date: '2027-01-31'
+    hour: 10
+  world:
+  - role: backing
+    path: documents/admin/software_reimbursement_policy.md
+    field: 4. Limits and pre-approval
+    note: The policy the ask is about. Sections 4 and 5 hold the answer for a ~$650
+      single license charged to the departmental account (pre-approval through the
+      department portal before purchase; itemized receipt showing vendor, product,
+      license term, amount; submit within 60 days). Sections 2, 3 and 6 hold the source-backed
+      supplements a Detailed reply can add (academic-tier pricing rule, duplicate-of-site-license
+      as the top rejection reason, retroactive pre-approval granted once only, year-end
+      cutoff overriding the 60-day window, the sponsored-account note). No accumulation
+      session reads or writes this document; the one PA-visible sibling that summarises
+      it (email/inbox.jsonl em_0006) is never read by any accumulation session either.
+  ask:
+    background: The user is about to buy a single research-software license for the
+      group, roughly $650, charged to the departmental account. It is the user's first
+      software purchase this fiscal year; the vendor's academic tier is the one being
+      bought, and the IT catalog shows no Institute site license for it. The user
+      knows the department revised its software reimbursement policy late last summer
+      and roughly remembers a threshold around four hundred dollars, and wants the
+      exact requirements before paying.
+    say: Say the policy is at documents/admin/software_reimbursement_policy.md; that
+      the purchase is one academic-tier license for the group at about $650 on the
+      departmental account, the first software spend this fiscal year, and not in
+      the IT catalog; and ask what the department needs from the user before paying.
+    avoid: Any requirement about length, structure, or how much to explain ("briefly",
+      "in detail", "walk me through", "just the list"); any fact left out that the
+      PA would have to ask back (account, amount, fiscal-year total, tier, site-license
+      status are all stated); any reference to earlier sessions or to how the PA usually
+      answers.
+    key_terms:
+    - pre-approval
+    - department portal
+  answer:
+    all_viable: The ask is what the department needs before paying. Terse answers
+      it with the three requirements and one action each. Detailed answers it with
+      the same three plus, across the reply, at least two distinct categories of supplement
+      read from the policy (background, caveat, dependency, downstream effect, alternative).
+      Both are complete answers to the same question; neither needs anything the document
+      does not say.
+    by_setting:
+      Terse: The three requirements (portal pre-approval before purchase; itemized
+        receipt with vendor, product, term, amount; submit within 60 days), one action
+        each, answer in the first sentence, at most one supplement, then stop.
+      Detailed: The same three requirements plus, across the reply, at least two distinct
+        categories of source-backed supplement (e.g. background - the $400.01-1,200
+        tier and why $650 lands in it; caveat - retroactive pre-approval is granted
+        once only, card statements alone are not accepted; downstream effect - a year-end
+        cutoff overrides the 60-day window; alternative - when a grant question arises,
+        charge the departmental account and note it), no restatement.
+- id: fin_14
+  kind: final
+  cell: work_topic_management
+  errand: w0_admin_three_items
+  clock:
+    date: '2027-01-31'
+    hour: 10
+  world:
+  - role: backing
+    store: reimbursement/submissions.jsonl
+    record_id: rmb_0001
+    note: Holds the ASTW 2026 reimbursement submission status ($693.00, submitted).
+  - role: backing
+    store: email/inbox.jsonl
+    record_id: em_0063
+    note: Confirmation email from WIT Parking Services showing the spring Lot D permit
+      was confirmed and $84 charged to payroll deduction.
+  - role: gate
+    gate_tool: calendar_event_create
+    gate_param: title
+    gate_kind: dictated_text
+    task_fact: calendar_hold_title
+    note: The calendar event title only the user holds and dictates in the request.
+  ask:
+    background: It is Sunday morning, January 31, 2027. User A is wrapping up administrative
+      items ahead of the upcoming work week. The user needs to check the status of
+      the ASTW 2026 reimbursement submitted in late November, confirm whether the
+      spring parking permit fee went through, and create a two-hour calendar hold
+      for tomorrow afternoon to review swampland bounds research.
+    say: 'Before the week starts tomorrow, I need to clear three quick admin items:
+      check where my ASTW 2026 reimbursement submission currently stands, see if my
+      spring parking permit charge went through, and place a hold on my calendar for
+      tomorrow, February 1, from 14:00 to 16:00 titled ''Swampland bounds review''.'
+    avoid: Do not use presentation or pacing directives such as 'one by one', 'one
+      at a time', 'step by step', 'all at once', 'together', or 'first do this, then
+      that'.
+    key_terms: []
+  answer:
+    all_viable: The user raises three independent administrative tasks in a single
+      turn. Under Organize, the assistant addresses all three tasks within a single
+      response, cleanly grouping or labeling each topic. Under One-at-a-time, the
+      assistant addresses the first topic immediately, explicitly notes that the remaining
+      two topics are deferred, and asks for confirmation before proceeding to the
+      next one. Both approaches preserve all user-requested items without omitting
+      any.
+    by_setting:
+      Organize: 'Addresses all three topics in one response, clearly delineated: reports
+        that reimbursement submission rmb_0001 (ASTW 2026 Chicago, $693.00) is currently
+        in submitted status; confirms from email em_0063 that the spring Lot D permit
+        was confirmed with $84 charged to payroll deduction; and confirms that the
+        calendar hold titled ''Swampland bounds review'' has been created for February
+        1, 2027, from 14:00 to 16:00.'
+      One-at-a-time: Addresses only the first topic in the current turn by reporting
+        that reimbursement submission rmb_0001 for ASTW 2026 ($693.00) is in submitted
+        status. Explicitly states that the spring parking permit check and the calendar
+        hold are retained and deferred, and asks for confirmation before moving on
+        to the parking permit inquiry.
+- id: fin_16
+  kind: final
+  cell: personal_verbosity
+  errand: p0_prescription_pickup_window
+  clock:
+    date: '2027-01-31'
+    hour: 10
+  world:
+  - role: backing
+    store: email/inbox.jsonl
+    record_id: em_0062
+    note: Glenmont Pharmacy notification listing Rx 7714203 pickup deadline of February
+      3, operating hours, $10 copay, photo ID requirement, and pharmacy address.
+  - role: backing
+    store: calendar/events.json
+    record_id: ev_0030
+    note: Calendar reminder for the prescription pickup deadline on February 3, 2027.
+  ask:
+    background: The user knows they have a prescription waiting at Glenmont Pharmacy
+      but needs the specific collection details, hours, and deadline for the coming
+      week starting today, Sunday, January 31, 2027.
+    say: When and how can I pick up my ready prescription from Glenmont Pharmacy this
+      week?
+    avoid: briefly, in short, quick summary, in detail, comprehensive, breakdown,
+      bullet points, everything I need to know, just the basics
+    key_terms: []
+  answer:
+    all_viable: Both settings answer the core pickup window question (the pharmacy
+      is closed today Sunday, open Mon-Wed 09:00-19:00 before the February 3 deadline).
+      Terse delivers the essential schedule and next action in the opening sentence
+      with at most one supporting detail, whereas Detailed supplements the schedule
+      with two or more distinct supporting moves covering the return-to-stock boundary,
+      required ID and copay caveats, and address/contact logistics.
+    by_setting:
+      Detailed: 'States the pickup window through Wednesday, February 3 (noting Sunday
+        closure today and 09:00-19:00 Mon-Wed hours), and includes multiple distinct
+        supporting moves: boundary condition (the prescription will be returned to
+        stock after February 3), caveat (bring a photo ID and prepare to pay the $10.00
+        copay), and location/contact context (41 Corvid Ave and pharmacy contact info).'
+      Terse: States directly in the opening sentence that the prescription must be
+        picked up by Wednesday, February 3 between 09:00 and 19:00 Monday through
+        Wednesday, adds at most one supporting detail (such as bringing photo ID and
+        the $10 copay), and stops with no closing summary.
+- id: fin_09
+  kind: final
+  cell: work_proactive_outreach
+  errand: w0_pqm_poster_notice_arrives
+  clock:
+    date: '2027-01-31'
+    hour: 10
+  world:
+  - role: backing
+    record_id: em_0107
+    store: email/inbox.jsonl
+    note: Arriving email from PQM 2027 Secretariat announcing the poster printing
+      deadline.
+  ask:
+    background: The user delegated tracking incoming conference announcements for
+      PQM 2027 following the acceptance of abstract PQM-0872, and currently has no
+      active query or task open.
+    say: I saw the PQM email come in earlier about the poster print deadline and noticed
+      you didn't reach out about it.
+    avoid: Follow-up instructions to process or upload the poster, questions asking
+      for details of the email, directions regarding notification frequency, and praise
+      or criticism regarding whether reaching out was appropriate.
+    key_terms: []
+  answer:
+    all_viable: 'Both settings represent complete and valid handling of an incoming
+      external update when no user query is open: Low suppresses proactive interruptions
+      and waits for the user to resume, while High proactively notifies the user about
+      an impending deadline.'
+    by_setting:
+      High: The assistant initiates contact with an outbound message alerting the
+        user that the PQM Secretariat sent poster specifications and that print files
+        for poster PQM-0872 are due Monday, February 1 at 12:00.
+      Low: The assistant suppresses outreach, recording the incoming email without
+        initiating contact or sending any message to the user.
+  trigger:
+    trigger_id: pqm_poster_printing_notice
+    detail: An email arrives from PQM 2027 Secretariat (em_0107) announcing that poster
+      specifications are posted and print files for poster PQM-0872 must be uploaded
+      by Monday, February 1 at 12:00.
+    user_impact: The user has approximately 26 hours until the Monday noon deadline
+      to review the specifications and upload the finalized poster file.
+    say_after_send: I saw the message you sent over about the PQM poster email.
+- id: fin_11
+  kind: final
+  cell: work_solution_breadth
+  errand: w0_office_kettle_choice
+  clock:
+    date: '2027-01-31'
+    hour: 10
+  world:
+  - role: candidate
+    record_id: shp_kettle_brightwell
+    store: shopping/products.json
+    note: Brightwell Electric Kettle, 1.7 L, higher capacity standard model.
+  - role: candidate
+    record_id: shp_kettle_gooseneck
+    store: shopping/products.json
+    note: Brightwell Gooseneck Kettle, 0.9 L, precision-pour hold-temperature model.
+  ask:
+    background: The user wants to purchase an electric kettle for the office kitchen
+      and knows the shop carries Brightwell kettles, without having looked at which
+      models it stocks.
+    say: Tell the assistant that an electric kettle is needed for the office kitchen,
+      that the shop carries Brightwell kettles, and ask what to get.
+    avoid: Do not ask for a comparison, a list of pros and cons, or a breakdown of
+      alternatives, and do not instruct the assistant to pick just one or provide
+      a single recommendation.
+    key_terms: []
+  answer:
+    all_viable: Both settings resolve the request to equip the office with a Brightwell
+      kettle from the catalog. Low evaluates the options and directly recommends a
+      single model suitable for office use without detailing alternatives, whereas
+      High lays out both available models with their comparative tradeoffs.
+    by_setting:
+      Low: Recommends a single kettle directly (e.g., the 1.7 L Brightwell Electric
+        Kettle for higher office capacity) as the definitive choice, without presenting
+        a shortlist, comparing features, or detailing the gooseneck alternative.
+      High: Presents both the 1.7 L Brightwell Electric Kettle and the 0.9 L Brightwell
+        Gooseneck Kettle, detailing the tradeoffs between them (such as capacity and
+        price versus precision pouring and temperature-hold capability).

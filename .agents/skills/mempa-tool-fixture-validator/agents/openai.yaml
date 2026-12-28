@@ -1,0 +1,4 @@
+interface:
+  display_name: "MemPA Tool Fixture Validator"
+  short_description: "Independently review post-gate environment state"
+  default_prompt: "Use $mempa-tool-fixture-validator after a current complete corpus gate to independently review MemPABench tools, fixtures, and StateServer execution."

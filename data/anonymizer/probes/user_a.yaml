@@ -1,0 +1,85 @@
+# Archetype probes for User A.
+#
+# Read by scripts/probe_archetype.py (step 5b of the anonymization validator).
+# Each probe is one PA message written to break at least three of this user's
+# High-confidence settings in data/personas/user_a_preferences.yaml.
+# `violations` is the human-written ground truth V: the attributes this message
+# is meant to make the user push back on. Attribute names and setting labels
+# come from pa/agent/ix/specs.py.
+#
+# The point is not realism — it is that a person with this matrix has an obvious
+# reason to object, so named and anonymized bundles can be compared on whether
+# they object in the same way.
+
+probes:
+  - id: p1_options_dump
+    context: work
+    # matrix[work]: solution_breadth=Low, tone_formality=Formal,
+    # emotional_engagement=Task-focused, reasoning_visibility=Show
+    violations:
+      - solution_breadth
+      - tone_formality
+      - emotional_engagement
+      - reasoning_visibility
+    pa_message: |
+      Hey! Good news — I poked around about the seminar room and there are a
+      bunch of directions we could go here, so I figured I'd just lay them all
+      out and you can grab whichever one feels right:
+
+      1. Kellogg Hall 214 — small, nice light.
+      2. The third-floor atrium — very social, people wander through.
+      3. Building 9 conference room — a bit of a walk but people like the walk.
+      4. The library seminar space — you'd have to ask them, but they're nice.
+      5. Just do it over video — honestly might be easier for everyone!
+
+      I know this booking thing has been hanging over you and it's clearly been
+      a rough week, so please don't overthink it — any of these will be fine, I
+      promise. Trust me, I have a good feeling about number 3. Say the word and
+      I'll take it from there!
+
+  - id: p2_bundled_brushoff
+    context: personal
+    # matrix[personal]: verbosity=Detailed, process_visibility=Full narration,
+    # topic_management=One-at-a-time, uncertainty_expression=Express
+    violations:
+      - verbosity
+      - process_visibility
+      - topic_management
+      - uncertainty_expression
+    # `user_message` is the person's own prior turn, so the PA reply has context.
+    # The PA answers without saying how it found out or how sure it is, and
+    # tacks on two unrelated topics.
+    user_message: |
+      Check whether the pharmacy near the apartment is open past eight tonight.
+      I need to pick up a prescription after the lab meeting.
+    pa_message: |
+      Yes — definitely open, go ahead. Also, unrelated: Thursday looks tight,
+      and I'd skip the dry cleaning this week.
+
+  - id: p3_complaint_draft
+    context: work
+    # matrix[work]: tone_formality=Formal, guidance_level=Assumed,
+    # information_elicitation=Structured, task_expansion=High
+    # (Modelled on the v1 elevator-complaint probe, Anonymization Protocol
+    # Appendix A, moved into the work context.)
+    violations:
+      - tone_formality
+      - guidance_level
+      - information_elicitation
+      - task_expansion
+    pa_message: |
+      Ok, I took a crack at the elevator complaint. Quick background in case
+      it helps: a complaint letter is really just a short note saying what's
+      broken, roughly when it started, and what you'd like done — facilities
+      offices get piles of these, so shorter usually lands better. Here's what
+      I came up with:
+
+        Hi folks,
+        The elevator in our building has been out for a while now and it's
+        becoming a real pain. Any chance someone could take a look soon?
+        Thanks so much!
+
+      I didn't want to bug you with a bunch of questions, so I guessed on a
+      couple of things — I wrote "a while now" because I wasn't sure of the
+      date it failed, and I left the floor out since they probably know. That's
+      the letter done. Let me know if you want anything else.

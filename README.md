@@ -164,6 +164,7 @@ This judges each probe with `google/gemini-3.8-flash` and writes `metrics/llm__g
 
 - **A PA model.** Any OpenRouter model with tool calling can be the backbone: add it to [`configs/model_request_policies.yaml`](configs/model_request_policies.yaml) and pass it as `--pa-model` ([details](docs/running.md#your-own-pa-model)).
 - **A memory system.** A new backend is a code change in about six places; [docs/adding_a_memory_backend.md](docs/adding_a_memory_backend.md) lists each place and a one-probe smoke test.
+- **A new user.** The scripts and agent skills that built the four users are listed step by step in [docs/construction.md](docs/construction.md).
 - **Probe repeats and reference arms.** The paper runs each probe three times, and No Memory and Oracle run as reference arms on another run's checkpoints ([Probe repeats](docs/running.md#probe-repeats-and-reference-arms), [docs/probe_variance.md](docs/probe_variance.md)).
 
 ## Data

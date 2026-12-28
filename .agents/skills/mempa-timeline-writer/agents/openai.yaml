@@ -1,0 +1,4 @@
+interface:
+  display_name: "MemPA Timeline Writer"
+  short_description: "Write a new persona's 1-108 Timeline"
+  default_prompt: "Use $mempa-timeline-writer to write one new persona's Timeline from the anonymized identity bundle and preference matrix, then write one final report."

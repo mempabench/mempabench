@@ -1,0 +1,4 @@
+interface:
+  display_name: "MemPA Normal Event Validator"
+  short_description: "Review one full normal-session persona corpus"
+  default_prompt: "Use $mempa-normal-event-validator to review the complete deterministic-ready normal-session corpus for one persona. Apply only unambiguous low-impact fixes, then present every high-impact or multi-option finding together in one decision request."

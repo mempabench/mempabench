@@ -1,0 +1,4 @@
+interface:
+  display_name: "MemPA Tool Fixture Builder"
+  short_description: "Design and build shared tools and fixtures"
+  default_prompt: "Use $mempa-tool-fixture-builder to inspect named Outline gaps or a complete corpus, propose the smallest Design, wait for approval, then implement and verify it."

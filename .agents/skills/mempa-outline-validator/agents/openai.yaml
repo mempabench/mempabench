@@ -1,0 +1,4 @@
+interface:
+  display_name: "MemPA Outline Validator"
+  short_description: "Review a complete deterministic Outline"
+  default_prompt: "Use $mempa-outline-validator to semantically review and locally repair one complete deterministic MemPABench Outline, then write one final report."
