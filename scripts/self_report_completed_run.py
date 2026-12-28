@@ -247,7 +247,10 @@ def _rebuild(
     )
     check("ix_render_merge" not in meta and "ix_render_version_error" not in meta, "ix_render_merge")
     enters = [event for event in events if event["kind"] == "beat_enter"]
-    check(all(not event.get("reception_skills") for event in enters), "reception_skills")
+    # The only reaction rules a probe may carry are those of another attribute
+    # the PA's own turn triggered.
+    triggered = {event["attribute"] for event in events if event["kind"] == "skill_triggered"} - {attribute}
+    check(all(set(event.get("reception_skills") or []) <= triggered for event in enters), "reception_skills")
     check(bool(enters) and enters[-1].get("active_skills") == [attribute], "last_beat_declares_attribute")
     check(
         all(

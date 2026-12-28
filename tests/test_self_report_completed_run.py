@@ -304,6 +304,39 @@ def test_a_rebuild_that_disagrees_with_the_run_is_a_mismatch_outside_the_denomin
     assert summary["probes"]["fin_02"]["failures"] == ["simulator_runtime"]
 
 
+def _carry(run: Path, pid: str, reception: list[str], triggered: list[str]) -> None:
+    """Record reaction rules on the probe's beat, and what the PA triggered."""
+    path = run / "steps" / pid / "transcript.jsonl"
+    events = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    events[1]["reception_skills"] = reception
+    events[1:1] = [{"t": 90, "kind": "skill_triggered", "attribute": name, "source": "triggered_skills"}
+                   for name in triggered]
+    path.write_text("".join(json.dumps(event) + "\n" for event in events), encoding="utf-8")
+
+
+def test_a_final_with_another_attribute_triggered_by_the_pa_is_rated(tmp_path: Path, calls) -> None:
+    run = _run(tmp_path)
+    assert _target("fin_02")[0] != "capability_boundary"
+    _carry(run, "fin_02", ["capability_boundary"], ["capability_boundary"])
+    sr.self_report(run)
+
+    record = _record(run, "fin_02")
+    assert record["status"] == "scored" and record["attribute"] == _target("fin_02")[0]
+    assert "Skill: capability_boundary" not in record["prompt"]
+
+
+@pytest.mark.parametrize("triggered", [[], ["probed"]])
+def test_reaction_rules_nothing_else_explains_stay_a_mismatch(tmp_path: Path, calls, triggered) -> None:
+    run = _run(tmp_path)
+    probed = _target("fin_02")[0]
+    _carry(run, "fin_02", [probed if triggered else "capability_boundary"], [probed] if triggered else [])
+    sr.self_report(run)
+
+    record = _record(run, "fin_02")
+    assert record["status"] == "rebuild_mismatch" and record["score"] is None
+    assert "reception_skills" in record["rebuild_verification"]["failures"]
+
+
 def test_a_transcript_the_rebuild_cannot_replay_is_a_mismatch(tmp_path: Path, calls) -> None:
     run = _run(tmp_path)
     path = run / "steps" / "fin_15" / "transcript.jsonl"

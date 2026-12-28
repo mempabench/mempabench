@@ -456,24 +456,37 @@ def test_conversation_turns_number_the_live_history(tmp_path: Path) -> None:
     )
 
 
-@pytest.mark.parametrize("kind", ["beat_skipped", "skill_triggered"])
-def test_an_event_the_rebuild_does_not_replay_is_refused(tmp_path: Path, kind: str) -> None:
+def test_an_event_the_rebuild_does_not_replay_is_refused(tmp_path: Path) -> None:
     events, derived = _autonomy_probe()
-    events.insert(3, {"kind": kind, "t": 99, "beat": "ask"})
-    with pytest.raises(RebuildError, match=kind):
+    events.insert(3, {"kind": "beat_skipped", "t": 99, "beat": "ask"})
+    with pytest.raises(RebuildError, match="beat_skipped"):
         _rebuild(tmp_path, "fin_08", "autonomy_level", events, derived)
 
 
-def test_a_skill_triggered_after_the_actors_last_turn_changes_nothing(tmp_path: Path) -> None:
-    """Reference rounds: the PA's last reply put capability_boundary in play,
-    after the actor's last turn. Before that turn it is still refused (above)."""
+def _triggered(attribute: str) -> dict:
+    return {"kind": "skill_triggered", "t": 99, "attribute": attribute, "source": "triggered_skills"}
+
+
+@pytest.mark.parametrize("position", [3, 5])
+def test_another_attribute_the_pa_triggers_leaves_the_rating_on_the_probed_one(
+    tmp_path: Path, position: int
+) -> None:
+    """User A fin_05: the PA hit an unreachable desk before the probed request,
+    which put capability_boundary in play. The probe still tests its own
+    attribute, so the actor is asked exactly what it is asked otherwise."""
     events, derived = _autonomy_probe()
     plain = _rebuild(tmp_path / "a", "fin_08", "autonomy_level", events, derived)
-    events.insert(5, {"kind": "skill_triggered", "t": 99, "attribute": "capability_boundary",
-                      "source": "triggered_skills"})
-    trailing = _rebuild(tmp_path / "b", "fin_08", "autonomy_level", events, derived)
+    events.insert(position, _triggered("capability_boundary"))
+    triggered = _rebuild(tmp_path / "b", "fin_08", "autonomy_level", events, derived)
 
-    assert trailing.blocks == plain.blocks and trailing.history == plain.history
+    assert triggered.blocks == plain.blocks and triggered.history == plain.history
+
+
+def test_the_probed_attribute_triggered_before_the_actors_last_turn_is_refused(tmp_path: Path) -> None:
+    events, derived = _autonomy_probe()
+    events.insert(3, _triggered("autonomy_level"))
+    with pytest.raises(RebuildError, match="skill_triggered for the probed autonomy_level"):
+        _rebuild(tmp_path, "fin_08", "autonomy_level", events, derived)
 
 
 def test_a_pa_turn_without_harness_keys_is_refused(tmp_path: Path) -> None:

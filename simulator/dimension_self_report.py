@@ -102,7 +102,7 @@ _READ_FIELDS = {
 #: never rendered, so the whitelist does not carry it.
 _READ_TOOL_EVENT_FIELDS = ("name", "ix", "ix_event", "error", "process")
 #: Events the live loop reacts to in ways this rebuild does not reproduce.
-_UNSUPPORTED_EVENTS = ("beat_skipped", "skill_triggered")
+_UNSUPPORTED_EVENTS = ("beat_skipped",)
 
 _REPLY_FACTS_FIRST_LINE = "Private record of what the assistant's latest reply actually did"
 _REPLY_FACTS_LAST_LINE = "A change the reply describes but this record does not list"
@@ -275,11 +275,16 @@ def rebuild_blocks(
     script = script.model_copy(deep=True)
     script.session_clock = session_clock
     # A skill the PA's turn triggers loads its rules from the actor's next turn
-    # on (`SimulatorLoop._absorb_triggered_skills`); after the actor's last
-    # turn it changed nothing the actor was given. Earlier, it is refused.
+    # on (`SimulatorLoop._absorb_triggered_skills`). The self-report asks about
+    # the probed attribute alone, so another attribute's rules stay off the
+    # acting sheet and the probe is still rated. Triggered for the probed
+    # attribute itself before the actor's last turn, it is refused: the actor
+    # met that attribute outside the beat that declares it.
     events = list(events)
     last_turn = max((i for i, e in enumerate(events) if e.get("kind") == "simulator_turn"), default=-1)
-    events = [e for i, e in enumerate(events) if not (e.get("kind") == "skill_triggered" and i > last_turn)]
+    for i, event in enumerate(events):
+        if event.get("kind") == "skill_triggered" and i < last_turn:
+            _require(event["attribute"] != attribute, f"skill_triggered for the probed {attribute}")
     matrix = apply_preference_patches(preferences, recorded_overlay or None)
     beats = {beat.beat: beat for beat in script.beats}
     compressed_reaction_index = 1 if script.proactive_trigger else 2
