@@ -199,7 +199,7 @@ def test_a_shared_town_is_not_a_collision(tmp_path: Path) -> None:
         kwargs["out_root"] / "user_c" / "record.yaml",
         {
             "user_label": "User C",
-            "substitutions": [{"type": "place", "from": "Scranton, Pennsylvania", "to": "Glenmont, CA"}],
+            "substitutions": [{"type": "place", "from": "Quillmere, Ohio", "to": "Glenmont, CA"}],
         },
     )
     _, errors, _ = check_bundle(**kwargs)
