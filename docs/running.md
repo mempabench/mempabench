@@ -11,7 +11,7 @@ This downloads the four users from Hugging Face ([`mempabench/mempabench-persona
 | Condition (`--memory-condition`) | Paper name | Service |
 |---|---|---|
 | `nanobot_file_memory` | File memory | none |
-| `simple_rag`, `mem0` | Simple RAG, Mem0 | Qdrant: `docker compose --env-file .env -f deploy/mem0/compose.yaml up -d --wait` |
+| `simple_rag`, `mem0` | RAG, Mem0 | Qdrant: `docker compose --env-file .env -f deploy/mem0/compose.yaml up -d --wait` |
 | `memos` | MemOS | MemOS API, Neo4j, Qdrant: `docker compose --env-file .env -f deploy/memos/compose.yaml up -d --build --wait` (`--build` builds the image from `memory_raw_repos/MemOS` on first start) |
 | `no_memory`, `oracle_preference` | No Memory, Oracle | none |
 
