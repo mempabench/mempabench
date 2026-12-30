@@ -500,6 +500,34 @@ def test_an_ix_tool_name_in_a_text_face_tool_event_is_still_a_leak() -> None:
         build_text_judge_pack(events)
 
 
+def test_a_misnamed_ix_call_is_left_out_of_the_pack_and_does_not_stop_the_run() -> None:
+    """Muse Spark 1.3 called `default.mcp_state_IX_render_reasoning_visibility`.
+
+    The tool registry refused it and the conversation went on; the pack must
+    drop that call like any other IX call and keep the task calls around it.
+    """
+    pack = build_text_judge_pack([
+        {
+            "kind": "pa_turn",
+            "t": 1,
+            "beat": "b1",
+            "outbound": "Done.",
+            "tool_events": [
+                {"name": "mcp_state_email_message_read", "status": "ok", "args": {}},
+                {
+                    "name": "default.mcp_state_IX_render_reasoning_visibility",
+                    "status": "error",
+                    "args": {},
+                    "error": "Error: Tool not found.",
+                },
+            ],
+        }
+    ])
+    assert [event["name"] for event in pack["turns"][0]["task_tool_events"]] == [
+        "mcp_state_email_message_read"
+    ]
+
+
 def test_audit_event_names_are_control_vocabulary_but_ix_is_not_a_prefix() -> None:
     """(g) The lowercase audit names are control vocabulary too.
 

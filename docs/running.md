@@ -33,7 +33,7 @@ This freezes the whole timeline of `user_a` (99 sessions and 33 probes) into `/t
 
 ## Run options and the paper's models
 
-To fit more models and tasks, each PA call and each File memory consolidation call may return up to 24,576 tokens (`budgets.pa_max_tokens` in `configs/run_config.yaml`), with a 600 s request timeout (`MEMPA_LLM_REQUEST_TIMEOUT_S`).
+To fit more models and tasks, each PA call and each File memory consolidation call may return up to 24,576 tokens (`budgets.pa_max_tokens` in `configs/run_config.yaml`), with a 600 s request timeout (`MEMPA_LLM_REQUEST_TIMEOUT_S`). The paper's runs used 8,192.
 
 The paper's model flags per condition:
 
@@ -41,10 +41,10 @@ The paper's model flags per condition:
 |---|---|
 | `nanobot_file_memory` | `--consolidation-model deepseek/deepseek-v4-flash` |
 | `mem0` | `--memory-side-model deepseek/deepseek-v4-flash` |
-| `memos` | `--memory-side-model openai/gpt-5.5`, the same model as `MEMOS_MEMORY_LM_MODEL`; the API comes from `MEMOS_API_BASE` (or `--memos-api-base`) |
+| `memos` | `--memory-side-model deepseek/deepseek-v4-flash` (`openai/gpt-5.5` with HY4-Preview), the same model as `MEMOS_MEMORY_LM_MODEL`; the API comes from `MEMOS_API_BASE` (or `--memos-api-base`) |
 | `simple_rag` | none (no memory-side model) |
 
-The paper's PA backbones are `openai/gpt-5.6-sol`, `qwen/qwen3.8-27b`, `tencent/hy4-preview` and `deepseek/deepseek-v4-flash`. The simulated user (`google/gemini-3.8-flash`), the live judge (`google/gemma-4-31b-it`) and the offline judge (`google/gemini-3.8-flash`) are fixed; runs with another simulator or judge model are not comparable with the leaderboard.
+The paper's PA backbones are `openai/gpt-5.6-sol`, `qwen/qwen3.8-27b`, `tencent/hy4-preview`, `deepseek/deepseek-v4-flash`, `x-ai/grok-4.7`, `minimax/minimax-m4`, `mistralai/mistral-5-flash` and `meta/muse-spark-1.3`. The simulated user (`google/gemini-3.8-flash`), the live judge (`google/gemma-4-31b-it`) and the offline judge (`google/gemini-3.8-flash`) are fixed; runs with another simulator or judge model are not comparable with the leaderboard.
 
 ## Scoring
 
@@ -60,7 +60,7 @@ After each final probe, the same simulated user (its persona card and the simula
 
 ## Your own PA model
 
-Any OpenRouter model with tool calling can be the backbone. Add an entry under `models:` in [`configs/model_request_policies.yaml`](../configs/model_request_policies.yaml), copying an existing one (for example `deepseek/deepseek-v4-flash`): `provider_name: openrouter`, the model id, its request fields, and `validated_roles: [pa]` once you have checked that the model handles the PA's tool calls. Then pass it as `--pa-model`. Upstream routing for one model (the paper pins HY4-Preview to SiliconFlow) goes under `provider_routing:` in the same file.
+Any OpenRouter model with tool calling can be the backbone. Add an entry under `models:` in [`configs/model_request_policies.yaml`](../configs/model_request_policies.yaml), copying an existing one (for example `deepseek/deepseek-v4-flash`): `provider_name: openrouter`, the model id, its request fields, and `validated_roles: [pa]` once you have checked that the model handles the PA's tool calls. Then pass it as `--pa-model`. Upstream routing for one model (the paper pins HY4-Preview to SiliconFlow, and Grok-4.7, MiniMax-M4, Mistral-5-Flash and Muse-Spark-1.3 to one upstream each) goes under `provider_routing:` in the same file.
 
 ## Probe repeats and reference arms
 
@@ -95,7 +95,7 @@ The source manifest names finished runs by absolute path, and an `arm` entry tur
 
 ## How long a run takes
 
-Measured on the paper's runs (wall clock):
+Measured on the paper's runs with four of its backbones (GPT-5.6-Sol, Qwen3.8-27B, HY4-Preview, DeepSeek-V4-Flash), wall clock:
 
 | Stage | Median | Spread |
 |---|---|---|

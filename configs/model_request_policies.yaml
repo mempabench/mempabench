@@ -244,6 +244,46 @@ models:
     supports_forced_tool_choice: true
     validated_roles: [pa]
 
+  # validated by a PA model probe: forced tool_choice, tool-result turn, trailing `system`
+  - provider_name: openrouter
+    model: x-ai/grok-4.7
+    temperature: send
+    completion_tokens_parameter: max_tokens
+    reasoning_effort: send
+    supports_tools: true
+    supports_forced_tool_choice: true
+    validated_roles: [pa]
+
+  # validated by a PA model probe: forced tool_choice, tool-result turn, trailing `system`
+  - provider_name: openrouter
+    model: minimax/minimax-m4
+    temperature: send
+    completion_tokens_parameter: max_tokens
+    reasoning_effort: send
+    supports_tools: true
+    supports_forced_tool_choice: true
+    validated_roles: [pa]
+
+  # validated by a PA model probe: forced tool_choice, tool-result turn, trailing `system`
+  - provider_name: openrouter
+    model: mistralai/mistral-5-flash
+    temperature: send
+    completion_tokens_parameter: max_tokens
+    reasoning_effort: send
+    supports_tools: true
+    supports_forced_tool_choice: true
+    validated_roles: [pa]
+
+  # validated by a PA model probe: forced tool_choice, tool-result turn, trailing `system`
+  - provider_name: openrouter
+    model: meta/muse-spark-1.3
+    temperature: send
+    completion_tokens_parameter: max_tokens
+    reasoning_effort: send
+    supports_tools: true
+    supports_forced_tool_choice: true
+    validated_roles: [pa]
+
 # Upstream routing for a provider/model pair, sent as the request body's
 # `provider` field (OpenRouter provider preferences). Kept apart from the
 # policies above, so it never changes a policy snapshot or its sha256.
@@ -257,3 +297,21 @@ provider_routing:
     order: [SiliconFlow]
     allow_fallbacks: false
     raw_response_log_dir: logs/raw_pa
+  # One upstream each, as in the paper's runs, so a run never mixes providers.
+  # minimax-m4 uses Fireworks: MiniMax's own endpoint rejects a forced tool_choice.
+  - provider_name: openrouter
+    model: x-ai/grok-4.7
+    order: [xai]
+    allow_fallbacks: false
+  - provider_name: openrouter
+    model: minimax/minimax-m4
+    order: [fireworks]
+    allow_fallbacks: false
+  - provider_name: openrouter
+    model: mistralai/mistral-5-flash
+    order: [mistral/zdr]
+    allow_fallbacks: false
+  - provider_name: openrouter
+    model: meta/muse-spark-1.3
+    order: [google-vertex/global]
+    allow_fallbacks: false

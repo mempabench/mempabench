@@ -24,3 +24,7 @@ models:
   - nvidia/nemotron-3-ultra-550b-a55b:free
   - deepseek/deepseek-v4.1-flash
   - tencent/hy4-preview
+  - x-ai/grok-4.7
+  - minimax/minimax-m4
+  - mistralai/mistral-5-flash
+  - meta/muse-spark-1.3

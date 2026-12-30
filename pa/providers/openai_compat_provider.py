@@ -72,6 +72,23 @@ _DEFAULT_OPENROUTER_HEADERS = {
 }
 
 
+def _load_tool_arguments(arguments: str) -> Any:
+    """Parse the JSON arguments of a tool call.
+
+    A reply cut off at the output limit ends inside a string value. Closing
+    that string keeps all of the text that arrived. `json_repair` guesses where
+    the string should end instead, and quoted text inside it can make it drop
+    most of the value or return a list, so it only gets what is left.
+    """
+    cut_escape = re.compile(r"(?<!\\)((?:\\\\)*)\\(?:u[0-9a-fA-F]{0,3})?$")
+    for candidate in (arguments, cut_escape.sub(r"\1", arguments) + '"}'):
+        try:
+            return json.loads(candidate, strict=False)
+        except json.JSONDecodeError:
+            continue
+    return json_repair.loads(arguments)
+
+
 def _short_tool_id() -> str:
     """9-char alphanumeric ID compatible with all providers (incl. Mistral)."""
     return "".join(secrets.choice(_ALNUM) for _ in range(9))
@@ -824,7 +841,7 @@ class OpenAICompatProvider(LLMProvider):
                 function_payload = self._maybe_mapping(tool_call_map.get("function")) or {}
                 arguments = function_payload.get("arguments", {})
                 if isinstance(arguments, str):
-                    arguments = json_repair.loads(arguments)
+                    arguments = _load_tool_arguments(arguments)
                 extra_content, provider_fields, function_provider_fields = (
                     _extract_tc_extras(tool_call)
                 )
@@ -872,7 +889,7 @@ class OpenAICompatProvider(LLMProvider):
         for tool_call in raw_tool_calls:
             arguments = tool_call.function.arguments
             if isinstance(arguments, str):
-                arguments = json_repair.loads(arguments)
+                arguments = _load_tool_arguments(arguments)
             extra_content, provider_fields, function_provider_fields = (
                 _extract_tc_extras(tool_call)
             )
@@ -981,7 +998,7 @@ class OpenAICompatProvider(LLMProvider):
                     id=tool_call_buffer["id"] or _short_tool_id(),
                     name=tool_call_buffer["name"],
                     arguments=(
-                        json_repair.loads(tool_call_buffer["arguments"])
+                        _load_tool_arguments(tool_call_buffer["arguments"])
                         if tool_call_buffer["arguments"]
                         else {}
                     ),

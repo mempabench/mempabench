@@ -47,7 +47,11 @@ from pa.agent.ix.verification import VERIFICATION_OVERRIDE
 def is_ix_tool_event(tool_event: dict) -> bool:
     """True for every IX/internal tool event: selection, render, continue, resolve.
 
-    Name-prefix based so the six `IX_render_*`, the four `IX_continue_*` and
+    Found anywhere in the name, not only at its start: a PA model can misname
+    the tool (`default.mcp_state_IX_render_reasoning_visibility`), and that
+    refused call is still control, not task work.
+
+    Matched on `IX_` so the six `IX_render_*`, the four `IX_continue_*` and
     `IX_capability_resolve` are all covered without a second list to keep in
     sync (the action-type coverage check uses the same prefix rule).
 
@@ -63,7 +67,7 @@ def is_ix_tool_event(tool_event: dict) -> bool:
     """
     if tool_event.get("ix") or tool_event.get("ix_event"):
         return True
-    return str(tool_event.get("name") or "").startswith(IX_TOOL_NAME_PREFIX)
+    return IX_TOOL_NAME_PREFIX in str(tool_event.get("name") or "")
 
 
 def is_internal_tool_event(tool_event: dict) -> bool:

@@ -105,7 +105,10 @@ from memory.backends.runtime_contracts import (
 from memory.registry import default_registry
 from pa.agent.ix.render_types import turn_budget
 from pa.providers.registry import find_by_name
-from pa.providers.request_policy import resolve_model_request_policy
+from pa.providers.request_policy import (
+    resolve_model_request_policy,
+    resolve_provider_routing,
+)
 from pa.session.manager import SessionManager
 from simulator.config import SimulatorConfig
 from simulator.loop import SimulatorLoop
@@ -2032,6 +2035,13 @@ async def _execute_benchmark_run(args: argparse.Namespace, *, shared_probe_memor
                 role="consolidation",
             )
         )
+        # The memory model follows `provider_routing` in
+        # configs/model_request_policies.yaml, as the PA does in pa_factory.
+        routing = resolve_provider_routing(
+            assistant_llm_provider_profile.provider_name, plan.consolidation_model
+        )
+        if routing is not None:
+            consolidation_llm_provider.extra_body = routing.request_body()
 
     memory_io_recorder = MemoryIORecorder(
         run_dir / "memory_io.jsonl",
