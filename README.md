@@ -36,7 +36,11 @@
 
 ## Results
 
-Averages over four users and eight PA backbones, with three repeats of every probe. *No Memory* and *Oracle* are references: No Memory shows how the backbone behaves by default, and Oracle tells the PA the right setting. The [leaderboard](https://mempabench.com/leaderboard.html) has every score by backbone, by user and by dimension.
+Both rankings are by PSA, with three repeats of every probe on four users. The [leaderboard](https://mempabench.com/leaderboard.html) has every score by memory, by model, by user and by dimension.
+
+### Rank by memory
+
+Each row averages eight PA backbones. *No Memory* and *Oracle* are references: No Memory shows how the backbone behaves by default, and Oracle tells the PA the right setting.
 
 | Memory | PSA (%) | CS (%) | PET (%) | BRS (1–5) | PRS (1–5) |
 |---|---|---|---|---|---|
@@ -47,12 +51,27 @@ Averages over four users and eight PA backbones, with three repeats of every pro
 | *No Memory* | *49.9* | *21.5* | *12.3* | *3.15* | *3.28* |
 | *Oracle* | *99.3* | *99.8* | *99.2* | *4.68* | *4.54* |
 
+### Rank by model
+
+Each row averages the four memory systems (File memory, RAG, MemOS, Mem0).
+
+| Model | PSA (%) | CS (%) | PET (%) | BRS (1–5) | PRS (1–5) |
+|---|---|---|---|---|---|
+| Qwen3.8-27B | **56.0** | **24.5** | 18.8 | 3.29 | 3.35 |
+| MiniMax-M4 | 55.3 | 20.4 | 19.6 | **3.34** | **3.45** |
+| Mistral-5-Flash | 54.5 | 23.6 | 10.4 | 3.26 | 3.38 |
+| Grok-4.7 | 53.0 | 19.9 | **21.3** | 3.21 | 3.34 |
+| DeepSeek-V4-Flash | 51.9 | 13.4 | 7.9 | 3.26 | 3.30 |
+| Muse-Spark-1.3 | 51.6 | 13.4 | 12.5 | 3.15 | 3.24 |
+| HY4-Preview | 51.3 | 21.8 | 19.6 | 3.24 | 3.38 |
+| GPT-5.6-Sol | 49.3 | 19.4 | 18.8 | 3.16 | 3.33 |
+
 **PSA**: how often the PA picks the setting the user wants (random selection: 45.2%). **CS**: right in both work and personal life when the two differ. **PET**: right both before and after a preference changes. **BRS** and **PRS**: how well the reply and actions carry the setting out, rated by an LLM judge and by the simulated user.
 
 <details>
-<summary><b>PSA (%) by backbone</b></summary>
+<summary><b>PSA (%) of every model with every memory</b></summary>
 
-| Backbone | *No Memory* | Mem0 | MemOS | RAG | File memory | *Oracle* |
+| Model | *No Memory* | Mem0 | MemOS | RAG | File memory | *Oracle* |
 |---|---|---|---|---|---|---|
 | GPT-5.6-Sol | *47.3* | 48.5 | 44.9 | 45.8 | **58.0** | *99.1* |
 | Qwen3.8-27B | *52.7* | 54.5 | 53.3 | 53.6 | **62.5** | *99.7* |

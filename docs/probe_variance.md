@@ -86,7 +86,7 @@ lock; active owners keep their existing lifecycle.
 Each setting has one process and one memory owner for its new repeats. Each
 distinct pinned checkpoint is restored once. Per-Probe adapters, scenes,
 sessions, attempts, and evidence remain independent. Supported shared backends
-are SimpleRAG, Mem0, MemOS, and File memory. Query transports reject backend
+are RAG, Mem0, MemOS, and File memory. Query transports reject backend
 writes. File views also reject direct file creation, replacement, and deletion
 through POSIX file and directory permissions. Memory is released after both rounds
 and actual background requests have drained. A Qdrant or MemOS response timeout
