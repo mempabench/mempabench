@@ -166,7 +166,7 @@ The four users are published on Hugging Face as [`mempabench/mempabench-personas
 
 Inside each user folder the files keep the relative paths the harness reads, including the `Authoring/` prefix.
 
-The conversations, tool calls and scores of the paper's runs are published as [`mempabench/mempabench-traces`](https://huggingface.co/datasets/mempabench/mempabench-traces) under CC-BY-4.0. They currently cover four of the eight backbones (GPT-5.6-Sol, Qwen3.8-27B, HY4-Preview, DeepSeek-V4-Flash): 288 probe rounds (4 users × 4 PA models × 6 conditions × 3 repeats), each with the 33 probes and their offline-judge scores. For GPT-5.6-Sol, Qwen3.8-27B and DeepSeek-V4-Flash, the MemOS runs there are an earlier set with GPT-5.5 as the memory model, so their scores differ slightly from the table above.
+The conversations, tool calls and scores of the paper's runs are published as [`mempabench/mempabench-traces`](https://huggingface.co/datasets/mempabench/mempabench-traces) under CC-BY-4.0. They cover all eight backbones: 576 probe rounds (4 users × 8 PA models × 6 conditions × 3 repeats), each with the 33 probes and their offline-judge scores.
 
 <details>
 <summary><b>Repository layout</b></summary>
